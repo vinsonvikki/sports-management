@@ -1,0 +1,17 @@
+{
+  "name": "Badminton Hub",
+  "short_name": "BadHub",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#6366f1",
+  "description": "Manage badminton students, batches, fees, and training from any device.",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
