@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+  PAUSED
+  GRADUATED
+}
+
+enum TrainingStatus {
+  PRESENT
+  ABSENT
+  LATE
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  role          Role      @default(STAFF)
+  accounts      Account[]
+  sessions      Session[]
+  histories     History[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  oauth_token_secret String?
+  oauth_token        String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Student {
+  id           String          @id @default(cuid())
+  name         String
+  age          Int?
+  guardian     String?
+  phone        String?
+  gender       String?
+  batchId      String?
+  batch        Batch?          @relation(fields: [batchId], references: [id])
+  joinDate     DateTime?
+  status       StudentStatus   @default(ACTIVE)
+  monthlyFee   Int             @default(0)
+  dueDay       Int?
+  payments     Payment[]
+  trainingLogs TrainingLog[]
+  histories    History[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+model Batch {
+  id        String    @id @default(cuid())
+  name      String
+  timeSlot  String
+  students  Student[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Payment {
+  id         String   @id @default(cuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  amount     Int
+  date       DateTime @default(now())
+  method     String?
+  remarks    String?
+  createdAt  DateTime @default(now())
+}
+
+model TrainingLog {
+  id        String         @id @default(cuid())
+  studentId String
+  student   Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  date      DateTime       @default(now())
+  status    TrainingStatus @default(PRESENT)
+  notes     String?
+  createdAt DateTime       @default(now())
+}
+
+model History {
+  id        String   @id @default(cuid())
+  action    String
+  details   String?
+  studentId String?
+  student   Student? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+}
